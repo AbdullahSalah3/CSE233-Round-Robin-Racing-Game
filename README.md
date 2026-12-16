@@ -9,14 +9,13 @@ Project setup is in progress. The race configuration, car threads, scheduler, re
 ## Requirements
 
 - Java 17 or newer
-- Apache Maven
 
 ## Build and test
 
-Once the Maven project skeleton is in place, build and run tests from the project root with:
+Build and run tests from the project root with the Maven Wrapper (Maven 3.9.9 is downloaded automatically if needed):
 
 ```text
-mvn test
+./mvnw -q test
 ```
 
-Run instructions and the race input format will be documented when the race application is implemented.
+On Windows, use `mvnw.cmd -q test`. Run instructions and the race input format will be documented when the race application is implemented.
