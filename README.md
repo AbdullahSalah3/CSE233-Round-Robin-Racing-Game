@@ -48,16 +48,18 @@ The application accepts command-line options; omitted options use these defaults
 | `--distance N` | `100` units | Positive integer finish-line distance. |
 | `--quantum-ms N` | `200` ms | Positive multiple of `TICK_MS` (`100` ms). |
 | `--speeds S1,S2,...` | `5` units/tick per car | Exactly one positive integer speed per car. |
+| `--weather` | Disabled | Enables the optional weather and random event thread. |
+| `--seed N` | `233` | Signed 64-bit seed for weather/event random choices. |
 
 Options accept either `--cars 4` or `--cars=4` syntax. For example:
 
 ```text
-java -cp target/classes racing.Main --cars 4 --distance 100 --quantum-ms 300 --speeds 4,5,6,7
+java -cp target/classes racing.Main --cars 4 --distance 100 --quantum-ms 300 --speeds 4,5,6,7 --weather --seed 42
 ```
 
-The initial configuration is printed before any worker starts. Time quantum is defined as milliseconds of simulated running time: a turn runs `quantumMs / TICK_MS` ticks, each tick advances the car by its base speed, and `TICK_MS` is 100 ms. For example, a 300 ms quantum runs 3 ticks per turn. Quantum values that are not whole tick multiples are rejected so the number of ticks is unambiguous.
+The initial configuration is printed before any worker starts. Time quantum is defined as milliseconds of simulated running time: a turn runs `quantumMs / TICK_MS` ticks, each tick advances the car by its base speed (subject to weather effects when enabled), and `TICK_MS` is 100 ms. For example, a 300 ms quantum runs 3 ticks per turn. Quantum values that are not whole tick multiples are rejected so the number of ticks is unambiguous.
 
-Speeds default to a deterministic value of 5 for every car and can be set explicitly with `--speeds` to reproduce a race. IDs are assigned in scheduler order starting at 1, with names `Car 1`, `Car 2`, and so on.
+Speeds default to a deterministic value of 5 for every car and can be set explicitly with `--speeds`. IDs are assigned in scheduler order starting at 1, with names `Car 1`, `Car 2`, and so on. Weather is disabled unless `--weather` is present; `--seed` fixes the random choices for a given run/timing.
 
 ## Race behavior
 
@@ -66,6 +68,7 @@ Speeds default to a deterministic value of 5 for every car and can be set explic
 - Movement sleeps occur only inside the car's active turn. Shared position and status updates are guarded by the `RaceState` lock; the lock is not held during movement sleep.
 - After every completed turn, the console displays cycle/turn information and an ASCII track for each car.
 - The first car to reach or pass the finish line is announced as the winner. The race continues until all cars finish, then prints finishing order and final positions.
-- Ctrl+C requests an early stop; the shutdown hook signals and joins the car threads.
+- In weather mode, a separate `WeatherThread` updates conditions every 250 ms: clear uses a 1.0 multiplier, rain 0.75, and fog 0.5 (rounded to at least 1 movement unit). Each update draws a 10% obstacle chance (no movement for one tick) and a 10% boost chance (adds one base-speed step); pending events remain queued until the targeted car's next tick, and the current weather is shown on the track.
+- Ctrl+C requests an early stop; the shutdown hook signals and joins the car and optional weather threads.
 
 See [docs/report.md](docs/report.md) for the architecture, scheduling algorithm, and shared-state synchronization table.

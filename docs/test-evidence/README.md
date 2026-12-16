@@ -21,4 +21,6 @@ The script runs each case as an individual Maven Wrapper test selection and stop
 
 - Date: 2026-12-16.
 - Required-case script: all six selected tests passed; each reported 1 test, 0 failures, 0 errors, and 0 skipped.
-- Full suite: `mvnw.cmd -q test` completed successfully; Surefire reported 32 tests, 0 failures, 0 errors, and 0 skipped.
+- Full suite: `mvnw.cmd test` completed successfully; Surefire reported 38 tests, 0 failures, 0 errors, and 0 skipped.
+- Weather bonus: 5 `WeatherThreadTest` cases verify speed multipliers, one-shot obstacles/boosts, opt-in behavior, track display, and scheduler cleanup.
+- Weather smoke run: `java -cp target/classes racing.Main --cars 3 --distance 15 --quantum-ms 300 --speeds 3,4,5 --weather --seed 42` exited successfully, showed changing weather, and finished all three cars.
