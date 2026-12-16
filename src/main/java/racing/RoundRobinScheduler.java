@@ -2,17 +2,26 @@ package racing;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 public final class RoundRobinScheduler {
     private final RaceState raceState;
+    private final TrackRenderer trackRenderer = new TrackRenderer();
+    private final Consumer<String> output;
     private final List<Thread> workerThreads;
     private final List<Integer> scheduleHistory = new CopyOnWriteArrayList<>();
     private final AtomicBoolean started = new AtomicBoolean();
 
     public RoundRobinScheduler(RaceState raceState) {
-        this.raceState = raceState;
+        this(raceState, System.out::println);
+    }
+
+    public RoundRobinScheduler(RaceState raceState, Consumer<String> output) {
+        this.raceState = Objects.requireNonNull(raceState, "raceState");
+        this.output = Objects.requireNonNull(output, "output");
         List<Thread> threads = new ArrayList<>(raceState.carSnapshots().size());
         for (int carIndex = 0; carIndex < raceState.carSnapshots().size(); carIndex++) {
             int carId = carIndex + 1;
@@ -72,6 +81,7 @@ public final class RoundRobinScheduler {
                 raceState.grantTurn(carIndex);
                 scheduleHistory.add(carIndex + 1);
                 raceState.awaitTurnCompletion(carIndex);
+                output.accept(trackRenderer.render(raceState, carIndex + 1));
             }
         }
     }

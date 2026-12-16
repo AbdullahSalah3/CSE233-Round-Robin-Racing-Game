@@ -13,7 +13,7 @@ class RoundRobinSchedulerTest {
     @Test
     void schedulesCarsInCyclicOrderAndJoinsWorkers() throws InterruptedException {
         RaceState state = new RaceState(config(20, 10, 10, 10));
-        RoundRobinScheduler scheduler = new RoundRobinScheduler(state);
+        RoundRobinScheduler scheduler = new RoundRobinScheduler(state, ignored -> { });
 
         scheduler.run();
 
@@ -27,7 +27,7 @@ class RoundRobinSchedulerTest {
     @Test
     void skipsEarlyFinisherInLaterCycles() throws InterruptedException {
         RaceState state = new RaceState(config(30, 30, 10, 10));
-        RoundRobinScheduler scheduler = new RoundRobinScheduler(state);
+        RoundRobinScheduler scheduler = new RoundRobinScheduler(state, ignored -> { });
 
         scheduler.run();
 
@@ -42,7 +42,9 @@ class RoundRobinSchedulerTest {
 
     @Test
     void schedulerCannotBeRunTwice() throws InterruptedException {
-        RoundRobinScheduler scheduler = new RoundRobinScheduler(new RaceState(config(10, 10, 10, 10)));
+        RoundRobinScheduler scheduler = new RoundRobinScheduler(
+                new RaceState(config(10, 10, 10, 10)), ignored -> { }
+        );
         scheduler.run();
 
         assertThrows(IllegalStateException.class, scheduler::run);
