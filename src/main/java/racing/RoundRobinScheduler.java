@@ -14,6 +14,9 @@ public final class RoundRobinScheduler {
     private final List<Thread> workerThreads;
     private final List<Integer> scheduleHistory = new CopyOnWriteArrayList<>();
     private final AtomicBoolean started = new AtomicBoolean();
+    // Prevents shutdown from missing worker threads that are about to be started.
+    private final Object lifecycleLock = new Object();
+    private boolean stopRequested;
     private boolean winnerAnnounced;
 
     public RoundRobinScheduler(RaceState raceState) {
@@ -42,17 +45,29 @@ public final class RoundRobinScheduler {
             joinWorkers();
             output.accept(RaceResult.from(raceState).formatFinalResults());
         } catch (InterruptedException exception) {
-            raceState.stopRace();
-            interruptWorkers();
+            requestStop();
             joinWorkersUninterruptibly();
+            output.accept(RaceResult.from(raceState).formatFinalResults());
             Thread.currentThread().interrupt();
             throw exception;
         } catch (RuntimeException exception) {
-            raceState.stopRace();
-            interruptWorkers();
+            requestStop();
             joinWorkersUninterruptibly();
             throw exception;
         }
+    }
+
+    public void requestStop() {
+        synchronized (lifecycleLock) {
+            stopRequested = true;
+            raceState.stopRace();
+            interruptWorkers();
+        }
+    }
+
+    public void stopAndWait() {
+        requestStop();
+        joinWorkersUninterruptibly();
     }
 
     public List<Integer> scheduleHistory() {
@@ -64,8 +79,13 @@ public final class RoundRobinScheduler {
     }
 
     private void startWorkers() {
-        for (Thread worker : workerThreads) {
-            worker.start();
+        synchronized (lifecycleLock) {
+            if (stopRequested) {
+                return;
+            }
+            for (Thread worker : workerThreads) {
+                worker.start();
+            }
         }
     }
 

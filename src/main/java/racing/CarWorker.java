@@ -17,7 +17,11 @@ public final class CarWorker implements Runnable {
 
     @Override
     public void run() {
-        while (!Thread.currentThread().isInterrupted()) {
+        while (true) {
+            if (Thread.currentThread().isInterrupted()) {
+                stopAfterInterruptedWait();
+                return;
+            }
             boolean turnGranted;
             try {
                 turnGranted = raceState.awaitTurn(carIndex);
