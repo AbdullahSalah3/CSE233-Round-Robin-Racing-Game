@@ -66,13 +66,20 @@ public final class Car {
     }
 
     void moveOneTick(int finishLineDistance) {
+        moveOneTick(finishLineDistance, baseSpeed);
+    }
+
+    void moveOneTick(int finishLineDistance, long movementUnits) {
         if (status != CarStatus.RUNNING) {
             throw new IllegalStateException("A car can move only while its turn is running.");
         }
         if (finishLineDistance <= 0) {
             throw new IllegalArgumentException("Finish-line distance must be positive.");
         }
-        position += baseSpeed;
+        if (movementUnits < 0) {
+            throw new IllegalArgumentException("Movement units must not be negative.");
+        }
+        position += movementUnits;
         if (position >= finishLineDistance) {
             status = CarStatus.FINISHED;
         }

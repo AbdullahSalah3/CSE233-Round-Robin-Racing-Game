@@ -18,6 +18,9 @@ public final class TrackRenderer {
                 raceState.turnNumber(),
                 lastRunningCarId
         ));
+        if (raceState.config().weatherEnabled()) {
+            output.append(" | Weather: ").append(raceState.weatherCondition());
+        }
 
         for (RaceState.CarSnapshot car : cars) {
             double progress = Math.min(1.0, (double) car.position() / finishLineDistance);

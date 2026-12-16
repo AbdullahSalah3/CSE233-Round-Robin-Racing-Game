@@ -12,6 +12,8 @@ public final class RoundRobinScheduler {
     private final TrackRenderer trackRenderer = new TrackRenderer();
     private final Consumer<String> output;
     private final List<Thread> workerThreads;
+    private final Thread weatherThread;
+    private final List<Thread> managedThreads;
     private final List<Integer> scheduleHistory = new CopyOnWriteArrayList<>();
     private final List<Throwable> workerFailures = new CopyOnWriteArrayList<>();
     private final AtomicBoolean started = new AtomicBoolean();
@@ -35,6 +37,17 @@ public final class RoundRobinScheduler {
             threads.add(worker);
         }
         workerThreads = List.copyOf(threads);
+        if (raceState.config().weatherEnabled()) {
+            weatherThread = new Thread(new WeatherThread(raceState), "race-weather");
+            weatherThread.setUncaughtExceptionHandler((thread, failure) -> workerFailures.add(failure));
+        } else {
+            weatherThread = null;
+        }
+        List<Thread> allThreads = new ArrayList<>(workerThreads);
+        if (weatherThread != null) {
+            allThreads.add(weatherThread);
+        }
+        managedThreads = List.copyOf(allThreads);
     }
 
     public void run() throws InterruptedException {
@@ -81,7 +94,7 @@ public final class RoundRobinScheduler {
     }
 
     public boolean allWorkersTerminated() {
-        return workerThreads.stream().noneMatch(Thread::isAlive);
+        return managedThreads.stream().noneMatch(Thread::isAlive);
     }
 
     public List<Throwable> workerFailures() {
@@ -95,6 +108,9 @@ public final class RoundRobinScheduler {
             }
             for (Thread worker : workerThreads) {
                 worker.start();
+            }
+            if (weatherThread != null) {
+                weatherThread.start();
             }
         }
     }
@@ -124,14 +140,14 @@ public final class RoundRobinScheduler {
     }
 
     private void joinWorkers() throws InterruptedException {
-        for (Thread worker : workerThreads) {
+        for (Thread worker : managedThreads) {
             worker.join();
         }
     }
 
     private void joinWorkersUninterruptibly() {
         boolean interrupted = false;
-        for (Thread worker : workerThreads) {
+        for (Thread worker : managedThreads) {
             while (worker.isAlive()) {
                 try {
                     worker.join();
@@ -148,7 +164,7 @@ public final class RoundRobinScheduler {
     }
 
     private void interruptWorkers() {
-        for (Thread worker : workerThreads) {
+        for (Thread worker : managedThreads) {
             if (worker.isAlive()) {
                 worker.interrupt();
             }

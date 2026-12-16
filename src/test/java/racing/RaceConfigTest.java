@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -18,6 +19,8 @@ class RaceConfigTest {
         assertEquals(200, config.quantumMs());
         assertEquals(List.of(5, 5, 5, 5), config.baseSpeeds());
         assertEquals(2, config.ticksPerTurn());
+        assertFalse(config.weatherEnabled());
+        assertEquals(RaceConfig.DEFAULT_RANDOM_SEED, config.randomSeed());
     }
 
     @Test
@@ -35,6 +38,15 @@ class RaceConfigTest {
         assertEquals(3, config.ticksPerTurn());
         assertEquals(List.of(2, 4, 6), config.baseSpeeds());
         assertTrue(config.formatForConsole().contains("300 / 100 = 3 ticks per turn"));
+    }
+
+    @Test
+    void enablesWeatherOnlyWhenRequestedAndAcceptsFixedSeed() {
+        RaceConfig config = RaceConfig.parse("--weather", "--seed", "-17");
+
+        assertTrue(config.weatherEnabled());
+        assertEquals(-17L, config.randomSeed());
+        assertTrue(config.formatForConsole().contains("Weather bonus: enabled (seed -17)"));
     }
 
     @Test

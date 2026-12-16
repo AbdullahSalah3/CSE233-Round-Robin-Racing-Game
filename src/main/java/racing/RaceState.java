@@ -1,8 +1,10 @@
 package racing;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -15,14 +17,18 @@ public final class RaceState {
     private final ReentrantLock lock = new ReentrantLock();
     private final Condition[] turnGranted;
     private final Condition turnDone;
+    private final Condition weatherTimer;
     private final List<Car> cars;
     private final List<Integer> finishOrder = new ArrayList<>();
+    private final RaceEvent[] pendingEvents;
 
     private int activeCarIndex = -1;
     private long cycleNumber;
     private long turnNumber;
     private boolean raceFinished;
     private boolean raceStopped;
+    private WeatherCondition weatherCondition = WeatherCondition.CLEAR;
+    private long weatherUpdateCount;
 
     public RaceState(RaceConfig config) {
         this.config = Objects.requireNonNull(config, "config");
@@ -39,6 +45,9 @@ public final class RaceState {
             turnGranted[index] = lock.newCondition();
         }
         turnDone = lock.newCondition();
+        weatherTimer = lock.newCondition();
+        pendingEvents = new RaceEvent[config.carCount()];
+        Arrays.fill(pendingEvents, RaceEvent.NONE);
     }
 
     public RaceConfig config() {
@@ -125,6 +134,85 @@ public final class RaceState {
         }
     }
 
+    public WeatherCondition weatherCondition() {
+        lock.lock();
+        try {
+            return weatherCondition;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public long weatherUpdateCount() {
+        lock.lock();
+        try {
+            return weatherUpdateCount;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /** Waits for the next weather interval without polling or sleeping. */
+    public boolean awaitWeatherInterval(long intervalMs) throws InterruptedException {
+        if (intervalMs <= 0) {
+            throw new IllegalArgumentException("Weather update interval must be positive.");
+        }
+        long remainingNanos = TimeUnit.MILLISECONDS.toNanos(intervalMs);
+        lock.lockInterruptibly();
+        try {
+            while (!isRaceOverLocked() && remainingNanos > 0) {
+                remainingNanos = weatherTimer.awaitNanos(remainingNanos);
+            }
+            return !isRaceOverLocked();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public boolean awaitWeatherUpdate(long previousCount, long timeoutMs) throws InterruptedException {
+        if (timeoutMs <= 0) {
+            throw new IllegalArgumentException("Weather update timeout must be positive.");
+        }
+        long remainingNanos = TimeUnit.MILLISECONDS.toNanos(timeoutMs);
+        lock.lockInterruptibly();
+        try {
+            while (weatherUpdateCount <= previousCount && !isRaceOverLocked() && remainingNanos > 0) {
+                remainingNanos = weatherTimer.awaitNanos(remainingNanos);
+            }
+            return weatherUpdateCount > previousCount;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void updateWeather(WeatherCondition nextWeather, int fallbackCarIndex, RaceEvent event) {
+        Objects.requireNonNull(nextWeather, "nextWeather");
+        Objects.requireNonNull(event, "event");
+        checkCarIndex(fallbackCarIndex);
+        lock.lock();
+        try {
+            if (!config.weatherEnabled()) {
+                throw new IllegalStateException("Weather bonus is disabled for this race.");
+            }
+            if (isRaceOverLocked()) {
+                return;
+            }
+            weatherCondition = nextWeather;
+            if (event != RaceEvent.NONE) {
+                int targetCarIndex = activeCarIndex >= 0 ? activeCarIndex : fallbackCarIndex;
+                // Preserve pending events until the target car consumes them on its next movement tick.
+                if (pendingEvents[targetCarIndex] == RaceEvent.NONE) {
+                    pendingEvents[targetCarIndex] = event;
+                }
+            }
+            weatherUpdateCount++;
+            signalAllWorkers();
+            weatherTimer.signalAll();
+        } finally {
+            lock.unlock();
+        }
+    }
+
     /**
      * Waits for this car's turn. The predicate and wait share the lock, so a signal cannot be lost;
      * the loop is required because a condition wait may wake spuriously.
@@ -177,13 +265,26 @@ public final class RaceState {
                 return false;
             }
             Car car = cars.get(carIndex);
-            car.moveOneTick(config.finishLineDistance());
+            long movementUnits = config.weatherEnabled()
+                    ? weatherCondition.adjustSpeed(car.baseSpeed())
+                    : car.baseSpeed();
+            if (config.weatherEnabled()) {
+                RaceEvent event = pendingEvents[carIndex];
+                pendingEvents[carIndex] = RaceEvent.NONE;
+                if (event == RaceEvent.OBSTACLE) {
+                    movementUnits = 0;
+                } else if (event == RaceEvent.BOOST) {
+                    movementUnits += car.baseSpeed();
+                }
+            }
+            car.moveOneTick(config.finishLineDistance(), movementUnits);
             if (car.status() == CarStatus.FINISHED) {
                 finishOrder.add(car.id());
                 if (finishOrder.size() == cars.size()) {
                     raceFinished = true;
                     releaseBlockedCars();
                     signalAllWorkers();
+                    weatherTimer.signalAll();
                 }
                 return true;
             }
@@ -253,6 +354,7 @@ public final class RaceState {
             releaseBlockedCars();
             signalAllWorkers();
             turnDone.signalAll();
+            weatherTimer.signalAll();
         } finally {
             lock.unlock();
         }
