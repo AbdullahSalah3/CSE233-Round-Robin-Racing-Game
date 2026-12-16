@@ -53,6 +53,29 @@ class CarWorkerTest {
         assertFalse(worker.isAlive());
     }
 
+    @Test
+    void progressPerTurnChangesWithQuantum() throws InterruptedException {
+        RaceState oneTickState = new RaceState(config(100, 100, 1, 1, 1));
+        RaceState threeTickState = new RaceState(config(100, 300, 1, 1, 1));
+
+        assertEquals(1, runOneTurn(oneTickState));
+        assertEquals(3, runOneTurn(threeTickState));
+    }
+
+    private static long runOneTurn(RaceState state) throws InterruptedException {
+        Thread worker = new Thread(new CarWorker(state, 0), "car-worker-quantum-test");
+        worker.start();
+        try {
+            state.grantTurn(0);
+            state.awaitTurnCompletion(0);
+            return state.carSnapshots().get(0).position();
+        } finally {
+            state.stopRace();
+            worker.interrupt();
+            worker.join(TimeUnit.SECONDS.toMillis(2));
+        }
+    }
+
     private static RaceConfig config(int distance, int quantumMs, int... speeds) {
         return new RaceConfig(speeds.length, distance, quantumMs, List.of(speeds[0], speeds[1], speeds[2]));
     }

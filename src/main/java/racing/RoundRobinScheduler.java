@@ -13,6 +13,7 @@ public final class RoundRobinScheduler {
     private final Consumer<String> output;
     private final List<Thread> workerThreads;
     private final List<Integer> scheduleHistory = new CopyOnWriteArrayList<>();
+    private final List<Throwable> workerFailures = new CopyOnWriteArrayList<>();
     private final AtomicBoolean started = new AtomicBoolean();
     // Prevents shutdown from missing worker threads that are about to be started.
     private final Object lifecycleLock = new Object();
@@ -29,7 +30,9 @@ public final class RoundRobinScheduler {
         List<Thread> threads = new ArrayList<>(raceState.carSnapshots().size());
         for (int carIndex = 0; carIndex < raceState.carSnapshots().size(); carIndex++) {
             int carId = carIndex + 1;
-            threads.add(new Thread(new CarWorker(raceState, carIndex), "car-" + carId));
+            Thread worker = new Thread(new CarWorker(raceState, carIndex), "car-" + carId);
+            worker.setUncaughtExceptionHandler((thread, failure) -> workerFailures.add(failure));
+            threads.add(worker);
         }
         workerThreads = List.copyOf(threads);
     }
@@ -43,6 +46,9 @@ public final class RoundRobinScheduler {
             startWorkers();
             scheduleTurns();
             joinWorkers();
+            if (!workerFailures.isEmpty()) {
+                throw new IllegalStateException("A car worker failed.", workerFailures.get(0));
+            }
             output.accept(RaceResult.from(raceState).formatFinalResults());
         } catch (InterruptedException exception) {
             requestStop();
@@ -76,6 +82,10 @@ public final class RoundRobinScheduler {
 
     public boolean allWorkersTerminated() {
         return workerThreads.stream().noneMatch(Thread::isAlive);
+    }
+
+    public List<Throwable> workerFailures() {
+        return List.copyOf(workerFailures);
     }
 
     private void startWorkers() {

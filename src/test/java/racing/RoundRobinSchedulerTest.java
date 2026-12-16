@@ -41,6 +41,19 @@ class RoundRobinSchedulerTest {
     }
 
     @Test
+    void stopsSchedulingWhenEveryCarHasFinished() throws InterruptedException {
+        RaceState state = new RaceState(config(10, 10, 10, 10));
+        RoundRobinScheduler scheduler = new RoundRobinScheduler(state, ignored -> { });
+
+        scheduler.run();
+
+        assertTrue(state.isRaceFinished());
+        assertEquals(List.of(1, 2, 3), scheduler.scheduleHistory());
+        assertEquals(3, state.turnNumber());
+        assertTrue(scheduler.allWorkersTerminated());
+    }
+
+    @Test
     void schedulerCannotBeRunTwice() throws InterruptedException {
         RoundRobinScheduler scheduler = new RoundRobinScheduler(
                 new RaceState(config(10, 10, 10, 10)), ignored -> { }
