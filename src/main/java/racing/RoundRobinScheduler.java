@@ -14,6 +14,7 @@ public final class RoundRobinScheduler {
     private final List<Thread> workerThreads;
     private final List<Integer> scheduleHistory = new CopyOnWriteArrayList<>();
     private final AtomicBoolean started = new AtomicBoolean();
+    private boolean winnerAnnounced;
 
     public RoundRobinScheduler(RaceState raceState) {
         this(raceState, System.out::println);
@@ -39,6 +40,7 @@ public final class RoundRobinScheduler {
             startWorkers();
             scheduleTurns();
             joinWorkers();
+            output.accept(RaceResult.from(raceState).formatFinalResults());
         } catch (InterruptedException exception) {
             raceState.stopRace();
             interruptWorkers();
@@ -82,6 +84,11 @@ public final class RoundRobinScheduler {
                 scheduleHistory.add(carIndex + 1);
                 raceState.awaitTurnCompletion(carIndex);
                 output.accept(trackRenderer.render(raceState, carIndex + 1));
+                RaceResult result = RaceResult.from(raceState);
+                if (!winnerAnnounced && result.winner().isPresent()) {
+                    output.accept(result.formatWinnerAnnouncement());
+                    winnerAnnounced = true;
+                }
             }
         }
     }
