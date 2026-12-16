@@ -10,7 +10,7 @@ A Java 17+ simulation for the CSE233 Operating Systems course at Alamein Interna
 
 ## Build and test
 
-On Windows PowerShell:
+On Windows PowerShell :
 
 ```powershell
 .\mvnw.cmd -q test
