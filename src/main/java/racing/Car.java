@@ -52,6 +52,12 @@ public final class Car {
         status = CarStatus.BLOCKED;
     }
 
+    void releaseBlocked() {
+        if (status == CarStatus.BLOCKED) {
+            status = CarStatus.WAITING;
+        }
+    }
+
     void beginTurn() {
         if (status != CarStatus.WAITING && status != CarStatus.BLOCKED) {
             throw new IllegalStateException("Only a waiting car can start a turn.");
