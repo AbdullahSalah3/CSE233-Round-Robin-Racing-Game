@@ -1,4 +1,4 @@
-package racing;
+package racing.worker;
 
 import java.util.Objects;
 

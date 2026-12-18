@@ -7,6 +7,7 @@ import java.util.stream.IntStream;
 
 import racing.config.RaceConfig;
 import racing.model.CarStatus;
+import racing.scheduler.RoundRobinScheduler;
 import racing.state.RaceState;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

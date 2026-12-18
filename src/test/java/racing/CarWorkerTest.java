@@ -9,6 +9,7 @@ import racing.config.RaceConfig;
 import racing.model.CarSnapshot;
 import racing.model.CarStatus;
 import racing.state.RaceState;
+import racing.worker.CarWorker;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

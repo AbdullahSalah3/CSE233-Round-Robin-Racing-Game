@@ -1,4 +1,4 @@
-package racing;
+package racing.scheduler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,9 +7,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
+import racing.TrackRenderer;
+import racing.WeatherThread;
 import racing.model.CarStatus;
 import racing.model.RaceResult;
 import racing.state.RaceState;
+import racing.worker.CarWorker;
 
 public final class RoundRobinScheduler {
     private final RaceState raceState;
