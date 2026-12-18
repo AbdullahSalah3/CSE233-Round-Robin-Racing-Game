@@ -2,12 +2,12 @@ $ErrorActionPreference = 'Stop'
 
 $projectRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $testCases = @(
-    'RoundRobinSchedulerTest#schedulesCarsInCyclicOrderAndJoinsWorkers',
-    'CarWorkerTest#progressPerTurnChangesWithQuantum',
-    'RoundRobinSchedulerTest#skipsEarlyFinisherInLaterCycles',
-    'RaceConcurrencyStressTest#manyCarsCompleteTinyQuantumTurnsWithoutLostUpdatesOrWorkerFailures',
-    'RoundRobinSchedulerTest#stopsSchedulingWhenEveryCarHasFinished',
-    'SafeShutdownTest#externalStopReleasesWorkersAndTerminatesScheduler'
+    'racing.scheduler.RoundRobinSchedulerTest#schedulesCarsInCyclicOrderAndJoinsWorkers',
+    'racing.worker.CarWorkerTest#progressPerTurnChangesWithQuantum',
+    'racing.scheduler.RoundRobinSchedulerTest#skipsEarlyFinisherInLaterCycles',
+    'racing.integration.RaceConcurrencyStressTest#manyCarsCompleteTinyQuantumTurnsWithoutLostUpdatesOrWorkerFailures',
+    'racing.scheduler.RoundRobinSchedulerTest#stopsSchedulingWhenEveryCarHasFinished',
+    'racing.integration.SafeShutdownTest#externalStopReleasesWorkersAndTerminatesScheduler'
 )
 
 Push-Location $projectRoot

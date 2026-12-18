@@ -1,4 +1,4 @@
-package racing;
+package racing.app;
 
 import racing.config.RaceConfig;
 import racing.scheduler.RoundRobinScheduler;

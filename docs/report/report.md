@@ -8,16 +8,16 @@ The program models each car as a Java worker thread. The main thread is the sche
 
 | Component | Responsibility |
 | --- | --- |
-| `Main` | Parses and validates CLI arguments, prints the initial configuration, and installs the shutdown hook. |
-| `RaceConfig` | Immutable validated race settings, defaults, base speeds, and `quantumMs / TICK_MS` conversion. |
-| `Car` / `CarStatus` | Car identity, base speed, position, and legal `WAITING`, `RUNNING`, `FINISHED`, and `BLOCKED` states. |
-| `RaceState` | Shared positions, statuses, active turn, race flags, finish order, cycle/turn counters, weather, pending events, lock, and conditions. |
-| `CarWorker` | Waits for its turn, performs movement ticks, and reports turn completion. |
-| `RoundRobinScheduler` | Starts and joins workers, grants cyclic turns, skips finished cars, reports progress, and handles stop requests. |
-| `TrackRenderer` | Formats cycle/turn and per-car ASCII track snapshots. |
-| `RaceResult` | Immutable result snapshot, winner announcement, finish order, and final positions. |
-| `WeatherThread` | When enabled, updates weather and seeded random events on a timed condition wait. |
-| `WeatherCondition` / `RaceEvent` | Weather multipliers and one-tick obstacle/boost effects. |
+| `racing.app.Main` | Parses and validates CLI arguments, prints the initial configuration, and installs the shutdown hook. |
+| `racing.config.RaceConfig` | Immutable validated race settings, defaults, base speeds, and `quantumMs / TICK_MS` conversion. |
+| `racing.model.Car` / `racing.model.CarStatus` | Car identity, base speed, position, and legal `WAITING`, `RUNNING`, `FINISHED`, and `BLOCKED` states. |
+| `racing.state.RaceState` | Shared positions, statuses, active turn, race flags, finish order, cycle/turn counters, weather, pending events, lock, and conditions. |
+| `racing.worker.CarWorker` | Waits for its turn, performs movement ticks, and reports turn completion. |
+| `racing.scheduler.RoundRobinScheduler` | Starts and joins workers, grants cyclic turns, skips finished cars, reports progress, and handles stop requests. |
+| `racing.ui.TrackRenderer` | Formats cycle/turn and per-car ASCII track snapshots. |
+| `racing.model.RaceResult` | Immutable result snapshot, winner announcement, finish order, and final positions. |
+| `racing.bonus.WeatherThread` | When enabled, updates weather and seeded random events on a timed condition wait. |
+| `racing.model.WeatherCondition` / `racing.model.RaceEvent` | Weather multipliers and one-tick obstacle/boost effects. |
 
 ## Time quantum and movement
 
@@ -57,6 +57,6 @@ An external stop sets the stopped flag, signals all waiting conditions, and inte
 
 ## Validation evidence and assumptions
 
-The six required scenarios and their repeatable commands are documented in [test evidence](test-evidence/README.md). The tests include cyclic ordering, different quanta, early finishers, a 32-car stress race, race termination, thread cleanup, and weather/event behavior.
+The six required scenarios and their repeatable commands are documented in [test evidence](../test-evidence/README.md). The tests include cyclic ordering, different quanta, early finishers, a 32-car stress race, race termination, thread cleanup, and weather/event behavior.
 
 Defaults are 4 cars, a 100-unit finish line, a 200 ms quantum, deterministic base speed 5 for every car, and weather disabled. With `--weather`, the weather thread updates every 250 ms; clear/rain/fog use multipliers 1.0/0.75/0.5, rounded to the nearest unit with a minimum movement of 1. Each update draws a 10% obstacle chance and a 10% boost chance. At most one event is queued per car until its next movement tick. `--seed` controls the random sequence; timing can affect which active car receives an event, so disable weather when fully deterministic movement is required.
