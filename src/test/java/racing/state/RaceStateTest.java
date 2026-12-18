@@ -12,6 +12,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import racing.config.RaceConfig;
 import racing.model.CarSnapshot;
 import racing.model.CarStatus;
+import racing.model.RaceEvent;
+import racing.model.WeatherCondition;
 import racing.state.RaceState;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -67,6 +69,19 @@ class RaceStateTest {
     }
 
     @Test
+    void appliesWeatherCapturedWhenTurnWasGranted() {
+        RaceState state = weatherConfig(100, 10, 10, 10);
+        state.updateWeather(WeatherCondition.RAIN, 0, RaceEvent.NONE);
+
+        state.grantTurn(0);
+        state.updateWeather(WeatherCondition.FOG, 0, RaceEvent.NONE);
+        assertFalse(state.moveOneTick(0));
+        state.completeTurn(0);
+
+        assertEquals(8, state.carSnapshots().get(0).position());
+    }
+
+    @Test
     void marksRaceFinishedAfterEveryCarCrosses() {
         RaceState state = new RaceState(config(1, 1, 1, 1));
 
@@ -99,11 +114,14 @@ class RaceStateTest {
 
         try {
             assertTrue(started.await(2, TimeUnit.SECONDS));
+            awaitConditionWait(worker);
+            assertEquals(CarStatus.WAITING, state.carSnapshots().get(1).status());
             state.grantTurn(1);
             worker.join(TimeUnit.SECONDS.toMillis(2));
             assertFalse(worker.isAlive());
             assertNull(failure.get());
             assertTrue(granted.get());
+            assertEquals(CarStatus.RUNNING, state.carSnapshots().get(1).status());
         } finally {
             state.stopRace();
             worker.interrupt();
@@ -142,5 +160,19 @@ class RaceStateTest {
 
     private static RaceConfig config(int distance, int... speeds) {
         return new RaceConfig(speeds.length, distance, RaceConfig.TICK_MS, Arrays.stream(speeds).boxed().toList());
+    }
+
+    private static RaceState weatherConfig(int distance, int... speeds) {
+        return new RaceState(new RaceConfig(
+                speeds.length, distance, RaceConfig.TICK_MS, Arrays.stream(speeds).boxed().toList(), true, 42
+        ));
+    }
+
+    private static void awaitConditionWait(Thread thread) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+        while (thread.getState() != Thread.State.WAITING && System.nanoTime() < deadline) {
+            Thread.sleep(1);
+        }
+        assertEquals(Thread.State.WAITING, thread.getState());
     }
 }
