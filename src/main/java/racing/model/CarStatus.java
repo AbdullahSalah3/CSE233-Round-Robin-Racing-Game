@@ -1,4 +1,4 @@
-package racing;
+package racing.model;
 
 public enum CarStatus {
     WAITING,

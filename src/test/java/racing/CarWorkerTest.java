@@ -5,6 +5,9 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import racing.model.CarSnapshot;
+import racing.model.CarStatus;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -40,7 +43,7 @@ class CarWorkerTest {
             state.grantTurn(0);
             state.awaitTurnCompletion(0);
 
-            RaceState.CarSnapshot car = state.carSnapshots().get(0);
+            CarSnapshot car = state.carSnapshots().get(0);
             assertEquals(6, car.position());
             assertEquals(CarStatus.FINISHED, car.status());
             assertEquals(1, car.finishingRank());

@@ -9,6 +9,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
+import racing.model.CarSnapshot;
+import racing.model.CarStatus;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -20,11 +23,11 @@ class RaceStateTest {
     void initializesUniqueCarsAndReturnsImmutableSnapshots() {
         RaceState state = new RaceState(config(100, 2, 4, 6));
 
-        List<RaceState.CarSnapshot> cars = state.carSnapshots();
-        assertEquals(List.of(1, 2, 3), cars.stream().map(RaceState.CarSnapshot::id).toList());
-        assertEquals(List.of("Car 1", "Car 2", "Car 3"), cars.stream().map(RaceState.CarSnapshot::name).toList());
+        List<CarSnapshot> cars = state.carSnapshots();
+        assertEquals(List.of(1, 2, 3), cars.stream().map(CarSnapshot::id).toList());
+        assertEquals(List.of("Car 1", "Car 2", "Car 3"), cars.stream().map(CarSnapshot::name).toList());
         assertEquals(List.of(CarStatus.WAITING, CarStatus.WAITING, CarStatus.WAITING),
-                cars.stream().map(RaceState.CarSnapshot::status).toList());
+                cars.stream().map(CarSnapshot::status).toList());
         assertThrows(UnsupportedOperationException.class, () -> cars.add(cars.get(0)));
     }
 
@@ -54,7 +57,7 @@ class RaceStateTest {
         assertTrue(state.moveOneTick(0));
         state.completeTurn(0);
 
-        RaceState.CarSnapshot firstCar = state.carSnapshots().get(0);
+        CarSnapshot firstCar = state.carSnapshots().get(0);
         assertEquals(CarStatus.FINISHED, firstCar.status());
         assertEquals(1, firstCar.finishingRank());
         assertEquals(List.of(1), state.finishOrder());

@@ -8,6 +8,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
+import racing.model.Car;
+import racing.model.CarSnapshot;
+import racing.model.CarStatus;
+
 /**
  * Owns mutable race data. The lock protects every car's mutable fields and all scheduler state;
  * callers receive immutable snapshots rather than references to the mutable car collection.
@@ -388,13 +392,4 @@ public final class RaceState {
         }
     }
 
-    public record CarSnapshot(
-            int id,
-            String name,
-            int baseSpeed,
-            long position,
-            CarStatus status,
-            int finishingRank
-    ) {
-    }
 }

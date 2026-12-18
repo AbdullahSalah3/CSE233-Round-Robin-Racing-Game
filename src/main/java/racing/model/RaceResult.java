@@ -1,4 +1,4 @@
-package racing;
+package racing.model;
 
 import java.util.Comparator;
 import java.util.List;
@@ -6,8 +6,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 public record RaceResult(
-        List<RaceState.CarSnapshot> finishingOrder,
-        List<RaceState.CarSnapshot> finalPositions,
+        List<CarSnapshot> finishingOrder,
+        List<CarSnapshot> finalPositions,
         boolean raceFinished,
         boolean raceStopped
 ) {
@@ -16,17 +16,16 @@ public record RaceResult(
         finalPositions = List.copyOf(Objects.requireNonNull(finalPositions, "finalPositions"));
     }
 
-    public static RaceResult from(RaceState raceState) {
-        Objects.requireNonNull(raceState, "raceState");
-        List<RaceState.CarSnapshot> cars = raceState.carSnapshots();
-        List<RaceState.CarSnapshot> finishedCars = cars.stream()
+    public static RaceResult from(List<CarSnapshot> cars, boolean raceFinished, boolean raceStopped) {
+        Objects.requireNonNull(cars, "cars");
+        List<CarSnapshot> finishedCars = cars.stream()
                 .filter(car -> car.finishingRank() > 0)
-                .sorted(Comparator.comparingInt(RaceState.CarSnapshot::finishingRank))
+                .sorted(Comparator.comparingInt(CarSnapshot::finishingRank))
                 .toList();
-        return new RaceResult(finishedCars, cars, raceState.isRaceFinished(), raceState.isRaceStopped());
+        return new RaceResult(finishedCars, cars, raceFinished, raceStopped);
     }
 
-    public Optional<RaceState.CarSnapshot> winner() {
+    public Optional<CarSnapshot> winner() {
         return finishingOrder.isEmpty() ? Optional.empty() : Optional.of(finishingOrder.get(0));
     }
 
@@ -50,7 +49,7 @@ public record RaceResult(
         if (finishingOrder.isEmpty()) {
             output.append(System.lineSeparator()).append("  No cars finished.");
         } else {
-            for (RaceState.CarSnapshot car : finishingOrder) {
+            for (CarSnapshot car : finishingOrder) {
                 output.append(System.lineSeparator()).append(String.format(
                         "%d. %s (#%d) - %d units",
                         car.finishingRank(), car.name(), car.id(), car.position()
@@ -59,7 +58,7 @@ public record RaceResult(
         }
 
         output.append(System.lineSeparator()).append("Final positions:");
-        for (RaceState.CarSnapshot car : finalPositions) {
+        for (CarSnapshot car : finalPositions) {
             output.append(System.lineSeparator()).append(String.format(
                     "  %s (#%d): %d units (%s)", car.name(), car.id(), car.position(), car.status()
             ));

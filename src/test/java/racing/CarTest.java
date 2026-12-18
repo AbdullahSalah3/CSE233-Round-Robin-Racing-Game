@@ -2,6 +2,9 @@ package racing;
 
 import org.junit.jupiter.api.Test;
 
+import racing.model.Car;
+import racing.model.CarStatus;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

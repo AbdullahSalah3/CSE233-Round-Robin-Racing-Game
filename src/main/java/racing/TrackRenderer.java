@@ -4,13 +4,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
+import racing.model.CarSnapshot;
+import racing.model.CarStatus;
+
 public final class TrackRenderer {
     private static final int TRACK_WIDTH = 30;
 
     public String render(RaceState raceState, int lastRunningCarId) {
         Objects.requireNonNull(raceState, "raceState");
         int finishLineDistance = raceState.config().finishLineDistance();
-        List<RaceState.CarSnapshot> cars = raceState.carSnapshots();
+        List<CarSnapshot> cars = raceState.carSnapshots();
         StringBuilder output = new StringBuilder(String.format(
                 Locale.ROOT,
                 "Cycle %d, turn %d - Car %d ran",
@@ -22,7 +25,7 @@ public final class TrackRenderer {
             output.append(" | Weather: ").append(raceState.weatherCondition());
         }
 
-        for (RaceState.CarSnapshot car : cars) {
+        for (CarSnapshot car : cars) {
             double progress = Math.min(1.0, (double) car.position() / finishLineDistance);
             int markerPosition = (int) (progress * (TRACK_WIDTH - 1));
             char marker = car.status() == CarStatus.FINISHED ? 'F' : '>';

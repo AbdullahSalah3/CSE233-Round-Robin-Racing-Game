@@ -1,4 +1,4 @@
-package racing;
+package racing.model;
 
 import java.util.Objects;
 
@@ -45,31 +45,31 @@ public final class Car {
         return status;
     }
 
-    void markBlocked() {
+    public void markBlocked() {
         if (status != CarStatus.WAITING) {
             throw new IllegalStateException("Only a waiting car can become blocked.");
         }
         status = CarStatus.BLOCKED;
     }
 
-    void releaseBlocked() {
+    public void releaseBlocked() {
         if (status == CarStatus.BLOCKED) {
             status = CarStatus.WAITING;
         }
     }
 
-    void beginTurn() {
+    public void beginTurn() {
         if (status != CarStatus.WAITING && status != CarStatus.BLOCKED) {
             throw new IllegalStateException("Only a waiting car can start a turn.");
         }
         status = CarStatus.RUNNING;
     }
 
-    void moveOneTick(int finishLineDistance) {
+    public void moveOneTick(int finishLineDistance) {
         moveOneTick(finishLineDistance, baseSpeed);
     }
 
-    void moveOneTick(int finishLineDistance, long movementUnits) {
+    public void moveOneTick(int finishLineDistance, long movementUnits) {
         if (status != CarStatus.RUNNING) {
             throw new IllegalStateException("A car can move only while its turn is running.");
         }
@@ -85,7 +85,7 @@ public final class Car {
         }
     }
 
-    void completeTurn() {
+    public void completeTurn() {
         if (status == CarStatus.FINISHED) {
             return;
         }

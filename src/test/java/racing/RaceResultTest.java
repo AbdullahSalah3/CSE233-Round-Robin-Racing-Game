@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import racing.model.RaceResult;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,7 +38,9 @@ class RaceResultTest {
     @Test
     void reportsNoWinnerWhenNoCarHasFinished() {
         RaceState state = new RaceState(new RaceConfig(3, 100, RaceConfig.TICK_MS, List.of(1, 2, 3)));
-        RaceResult result = RaceResult.from(state);
+        RaceResult result = RaceResult.from(
+                state.carSnapshots(), state.isRaceFinished(), state.isRaceStopped()
+        );
 
         assertFalse(result.winner().isPresent());
         assertTrue(result.formatFinalResults().contains("No cars finished."));

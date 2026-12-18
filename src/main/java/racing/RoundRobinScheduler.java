@@ -7,6 +7,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
+import racing.model.CarStatus;
+import racing.model.RaceResult;
+
 public final class RoundRobinScheduler {
     private final RaceState raceState;
     private final TrackRenderer trackRenderer = new TrackRenderer();
@@ -62,11 +65,15 @@ public final class RoundRobinScheduler {
             if (!workerFailures.isEmpty()) {
                 throw new IllegalStateException("A car worker failed.", workerFailures.get(0));
             }
-            output.accept(RaceResult.from(raceState).formatFinalResults());
+            output.accept(RaceResult.from(
+                    raceState.carSnapshots(), raceState.isRaceFinished(), raceState.isRaceStopped()
+            ).formatFinalResults());
         } catch (InterruptedException exception) {
             requestStop();
             joinWorkersUninterruptibly();
-            output.accept(RaceResult.from(raceState).formatFinalResults());
+            output.accept(RaceResult.from(
+                    raceState.carSnapshots(), raceState.isRaceFinished(), raceState.isRaceStopped()
+            ).formatFinalResults());
             Thread.currentThread().interrupt();
             throw exception;
         } catch (RuntimeException exception) {
@@ -130,7 +137,9 @@ public final class RoundRobinScheduler {
                 scheduleHistory.add(carIndex + 1);
                 raceState.awaitTurnCompletion(carIndex);
                 output.accept(trackRenderer.render(raceState, carIndex + 1));
-                RaceResult result = RaceResult.from(raceState);
+                RaceResult result = RaceResult.from(
+                        raceState.carSnapshots(), raceState.isRaceFinished(), raceState.isRaceStopped()
+                );
                 if (!winnerAnnounced && result.winner().isPresent()) {
                     output.accept(result.formatWinnerAnnouncement());
                     winnerAnnounced = true;
