@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
+import racing.config.RaceConfig;
 import racing.model.Car;
 import racing.model.CarSnapshot;
 import racing.model.CarStatus;

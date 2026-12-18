@@ -1,5 +1,7 @@
 package racing;
 
+import racing.config.RaceConfig;
+
 public final class Main {
     private Main() {
     }

@@ -2,6 +2,8 @@ package racing;
 
 import java.util.Objects;
 
+import racing.config.RaceConfig;
+
 /** A car thread that sleeps only for simulated movement and waits on RaceState conditions otherwise. */
 public final class CarWorker implements Runnable {
     private final RaceState raceState;

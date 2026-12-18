@@ -1,4 +1,4 @@
-package racing;
+package racing.config;
 
 import java.util.ArrayList;
 import java.util.Collections;
