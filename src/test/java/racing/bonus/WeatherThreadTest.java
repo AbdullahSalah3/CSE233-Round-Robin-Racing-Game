@@ -26,8 +26,8 @@ class WeatherThreadTest {
     void weatherMultiplierObstacleAndBoostAffectMovement() {
         RaceState state = new RaceState(weatherConfig(100, 10, 10, 10));
 
-        state.grantTurn(0);
         state.updateWeather(WeatherCondition.RAIN, 0, RaceEvent.NONE);
+        state.grantTurn(0);
         assertFalse(state.moveOneTick(0));
         state.completeTurn(0);
 
@@ -78,6 +78,9 @@ class WeatherThreadTest {
     void rendererShowsWeatherWhenBonusIsEnabled() {
         RaceState state = new RaceState(weatherConfig(100, 1, 1, 1));
         state.updateWeather(WeatherCondition.FOG, 0, RaceEvent.NONE);
+        state.grantTurn(0);
+        state.moveOneTick(0);
+        state.completeTurn(0);
 
         String rendered = new TrackRenderer().render(state, 1);
 

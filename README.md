@@ -114,9 +114,22 @@ Speeds default to a deterministic value of 5 for every car and can be set explic
 - The scheduler cycles through the cars in ID order, skipping cars that have finished.
 - Each car waits on its own condition until selected; the scheduler waits for turn completion before selecting the next car.
 - Movement sleeps occur only inside the car's active turn. Shared position and status updates are guarded by the `racing.state.RaceState` lock; the lock is not held during movement sleep.
-- After every completed turn, the console displays cycle/turn information and an ASCII track for each car.
+- After every completed turn, the console displays cycle/turn information and an ASCII track for each car. Waiting cars show `WAITING`, the car that just took its turn shows `RUNNING`, and finishers show `FINISHED`; `BLOCKED` is reserved for an actual bonus-effect block.
 - The first car to reach or pass the finish line is announced as the winner. The race continues until all cars finish, then prints finishing order and final positions.
-- In weather mode, a separate `racing.bonus.WeatherThread` updates conditions every 250 ms: clear uses a 1.0 multiplier, rain 0.75, and fog 0.5 (rounded to at least 1 movement unit). Each update draws a 10% obstacle chance (no movement for one tick) and a 10% boost chance (adds one base-speed step); pending events remain queued until the targeted car's next tick, and the current weather is shown on the track.
+- In weather mode, a separate `racing.bonus.WeatherThread` updates conditions every 250 ms: clear uses a 1.0 multiplier, rain 0.75, and fog 0.5 (rounded to at least 1 movement unit). Weather is captured under the state lock at the start of each turn, applied for that turn, and shown on its track line. Each update draws a 10% obstacle chance (no movement for one tick) and a 10% boost chance (adds one base-speed step); pending events remain queued until the targeted car's next tick.
 - Ctrl+C requests an early stop; the shutdown hook signals and joins the car and optional weather threads.
+
+Example weather-mode output excerpt (the turn-start weather was `CLEAR`):
+
+```text
+Cycle 1, turn 1 - Car 1 ran | Weather: CLEAR
+[Car 1 |----->                        | 3/15 RUNNING]
+[Car 2 |>                             | 0/15 WAITING]
+[Car 3 |>                             | 0/15 WAITING]
+Cycle 1, turn 2 - Car 2 ran | Weather: CLEAR
+[Car 1 |----->                        | 3/15 WAITING]
+[Car 2 |------->                      | 4/15 RUNNING]
+[Car 3 |>                             | 0/15 WAITING]
+```
 
 See [docs/report/report.md](docs/report/report.md) for the architecture, scheduling algorithm, and shared-state synchronization table.

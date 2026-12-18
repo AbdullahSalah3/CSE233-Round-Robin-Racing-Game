@@ -26,7 +26,7 @@ class CarWorkerTest {
             state.awaitTurnCompletion(0);
 
             assertEquals(3, state.carSnapshots().get(0).position());
-            assertEquals(CarStatus.BLOCKED, state.carSnapshots().get(0).status());
+            assertEquals(CarStatus.WAITING, state.carSnapshots().get(0).status());
         } finally {
             state.stopRace();
             worker.interrupt();

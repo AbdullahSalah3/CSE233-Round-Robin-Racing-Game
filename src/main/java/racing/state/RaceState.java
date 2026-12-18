@@ -35,6 +35,7 @@ public final class RaceState {
     private boolean raceFinished;
     private boolean raceStopped;
     private WeatherCondition weatherCondition = WeatherCondition.CLEAR;
+    private WeatherCondition lastTurnWeatherCondition = WeatherCondition.CLEAR;
     private long weatherUpdateCount;
 
     public RaceState(RaceConfig config) {
@@ -150,6 +151,15 @@ public final class RaceState {
         }
     }
 
+    public WeatherCondition lastTurnWeatherCondition() {
+        lock.lock();
+        try {
+            return lastTurnWeatherCondition;
+        } finally {
+            lock.unlock();
+        }
+    }
+
     public long weatherUpdateCount() {
         lock.lock();
         try {
@@ -228,10 +238,6 @@ public final class RaceState {
         checkCarIndex(carIndex);
         lock.lockInterruptibly();
         try {
-            Car car = cars.get(carIndex);
-            if (!isRaceOverLocked() && activeCarIndex != carIndex && car.status() == CarStatus.WAITING) {
-                car.markBlocked();
-            }
             while (activeCarIndex != carIndex && !isRaceOverLocked()) {
                 turnGranted[carIndex].await();
             }
@@ -254,6 +260,7 @@ public final class RaceState {
             }
             Car car = cars.get(carIndex);
             car.beginTurn();
+            lastTurnWeatherCondition = weatherCondition;
             activeCarIndex = carIndex;
             turnNumber++;
             turnGranted[carIndex].signal();
@@ -273,7 +280,7 @@ public final class RaceState {
             }
             Car car = cars.get(carIndex);
             long movementUnits = config.weatherEnabled()
-                    ? weatherCondition.adjustSpeed(car.baseSpeed())
+                    ? lastTurnWeatherCondition.adjustSpeed(car.baseSpeed())
                     : car.baseSpeed();
             if (config.weatherEnabled()) {
                 RaceEvent event = pendingEvents[carIndex];

@@ -48,6 +48,7 @@ class CarTest {
     void blockedCarCanResumeWhenGrantedATurn() {
         Car car = new Car(1, "Car 1", 3);
         car.markBlocked();
+        assertEquals(CarStatus.BLOCKED, car.status());
         car.beginTurn();
         car.moveOneTick(20);
 

@@ -23,13 +23,19 @@ public final class TrackRenderer {
                 lastRunningCarId
         ));
         if (raceState.config().weatherEnabled()) {
-            output.append(" | Weather: ").append(raceState.weatherCondition());
+            output.append(" | Weather: ").append(raceState.lastTurnWeatherCondition());
         }
 
         for (CarSnapshot car : cars) {
             double progress = Math.min(1.0, (double) car.position() / finishLineDistance);
             int markerPosition = (int) (progress * (TRACK_WIDTH - 1));
             char marker = car.status() == CarStatus.FINISHED ? 'F' : '>';
+            CarStatus displayedStatus = car.status();
+            if (car.id() == lastRunningCarId
+                    && displayedStatus != CarStatus.FINISHED
+                    && displayedStatus != CarStatus.BLOCKED) {
+                displayedStatus = CarStatus.RUNNING;
+            }
             String track = "-".repeat(markerPosition)
                     + marker
                     + " ".repeat(TRACK_WIDTH - markerPosition - 1);
@@ -40,7 +46,7 @@ public final class TrackRenderer {
                     track,
                     car.position(),
                     finishLineDistance,
-                    car.status()
+                    displayedStatus
             ));
         }
         return output.toString();
