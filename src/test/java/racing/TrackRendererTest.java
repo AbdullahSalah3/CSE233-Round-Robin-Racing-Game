@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import racing.config.RaceConfig;
+import racing.state.RaceState;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

@@ -11,7 +11,7 @@ public enum WeatherCondition {
         this.speedMultiplier = speedMultiplier;
     }
 
-    long adjustSpeed(int baseSpeed) {
+    public long adjustSpeed(int baseSpeed) {
         return Math.max(1, Math.round(baseSpeed * speedMultiplier));
     }
 }

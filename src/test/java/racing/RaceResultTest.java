@@ -7,6 +7,7 @@ import java.util.List;
 
 import racing.config.RaceConfig;
 import racing.model.RaceResult;
+import racing.state.RaceState;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

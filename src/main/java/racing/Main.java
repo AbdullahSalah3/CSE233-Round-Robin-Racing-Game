@@ -1,6 +1,7 @@
 package racing;
 
 import racing.config.RaceConfig;
+import racing.state.RaceState;
 
 public final class Main {
     private Main() {

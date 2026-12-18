@@ -1,4 +1,4 @@
-package racing;
+package racing.state;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -8,6 +8,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
+import racing.RaceEvent;
+import racing.WeatherCondition;
 import racing.config.RaceConfig;
 import racing.model.Car;
 import racing.model.CarSnapshot;

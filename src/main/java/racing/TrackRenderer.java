@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import racing.model.CarSnapshot;
 import racing.model.CarStatus;
+import racing.state.RaceState;
 
 public final class TrackRenderer {
     private static final int TRACK_WIDTH = 30;

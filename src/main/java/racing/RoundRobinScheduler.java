@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 
 import racing.model.CarStatus;
 import racing.model.RaceResult;
+import racing.state.RaceState;
 
 public final class RoundRobinScheduler {
     private final RaceState raceState;

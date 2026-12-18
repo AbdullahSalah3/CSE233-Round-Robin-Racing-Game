@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit;
 import racing.config.RaceConfig;
 import racing.model.CarSnapshot;
 import racing.model.CarStatus;
+import racing.state.RaceState;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

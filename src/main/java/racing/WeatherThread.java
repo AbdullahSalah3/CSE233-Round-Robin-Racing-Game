@@ -3,6 +3,8 @@ package racing;
 import java.util.Objects;
 import java.util.Random;
 
+import racing.state.RaceState;
+
 public final class WeatherThread implements Runnable {
     public static final long DEFAULT_UPDATE_INTERVAL_MS = 250;
 
