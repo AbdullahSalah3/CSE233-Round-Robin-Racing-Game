@@ -6,9 +6,13 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import racing.bonus.WeatherThread;
 import racing.config.RaceConfig;
+import racing.model.RaceEvent;
+import racing.model.WeatherCondition;
 import racing.scheduler.RoundRobinScheduler;
 import racing.state.RaceState;
+import racing.ui.TrackRenderer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

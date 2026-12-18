@@ -1,8 +1,10 @@
-package racing;
+package racing.bonus;
 
 import java.util.Objects;
 import java.util.Random;
 
+import racing.model.RaceEvent;
+import racing.model.WeatherCondition;
 import racing.state.RaceState;
 
 public final class WeatherThread implements Runnable {

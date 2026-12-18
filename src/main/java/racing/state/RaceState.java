@@ -8,12 +8,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
-import racing.RaceEvent;
-import racing.WeatherCondition;
 import racing.config.RaceConfig;
 import racing.model.Car;
 import racing.model.CarSnapshot;
 import racing.model.CarStatus;
+import racing.model.RaceEvent;
+import racing.model.WeatherCondition;
 
 /**
  * Owns mutable race data. The lock protects every car's mutable fields and all scheduler state;

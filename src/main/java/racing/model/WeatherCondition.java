@@ -1,4 +1,4 @@
-package racing;
+package racing.model;
 
 public enum WeatherCondition {
     CLEAR(1.0),
