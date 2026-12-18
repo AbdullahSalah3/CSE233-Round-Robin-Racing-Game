@@ -1,4 +1,4 @@
-package racing;
+package racing.config;
 
 import org.junit.jupiter.api.Test;
 

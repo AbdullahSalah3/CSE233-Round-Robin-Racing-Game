@@ -1,4 +1,4 @@
-package racing;
+package racing.state;
 
 import org.junit.jupiter.api.Test;
 

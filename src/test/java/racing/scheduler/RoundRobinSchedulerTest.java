@@ -1,4 +1,4 @@
-package racing;
+package racing.scheduler;
 
 import org.junit.jupiter.api.Test;
 

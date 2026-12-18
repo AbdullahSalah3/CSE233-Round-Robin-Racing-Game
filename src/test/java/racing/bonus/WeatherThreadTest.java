@@ -1,4 +1,4 @@
-package racing;
+package racing.bonus;
 
 import org.junit.jupiter.api.Test;
 
